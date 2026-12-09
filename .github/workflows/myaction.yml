@@ -5,7 +5,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "Main-Devops/**"      # run only when something in Main-Devops changes
+      - "**"
+      - "!TargetedChange/**"  # avoid rerunning for the workflow's own output
 
 permissions:
   contents: write             # needed to commit the copied files back
@@ -20,7 +21,7 @@ jobs:
       - name: Copy files
         run: |
           mkdir -p "TargetedChange"
-          cp -R "Main-Devops/." "TargetedChange/"
+          rsync -a --exclude='/.git/' --exclude='/TargetedChange/' ./ "TargetedChange/"
           ls -la "TargetedChange"
 
       - name: Commit and push changes
