@@ -1,0 +1,33 @@
+name: Copy Main-Devops to TargetedChange
+
+on:
+  workflow_dispatch:          # run manually from the Actions tab
+  push:
+    branches: [main]
+    paths:
+      - "**"
+      - "!TargetedChange/**"  # avoid rerunning for the workflow's own output
+
+permissions:
+  contents: write             # needed to commit the copied files back
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Copy files
+        run: |
+          mkdir -p "TargetedChange"
+          rsync -a --exclude='/.git/' --exclude='/TargetedChange/' ./ "TargetedChange/"
+          ls -la "TargetedChange"
+
+      - name: Commit and push changes
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "TargetedChange"
+          git diff --cached --quiet && echo "Nothing to commit" || git commit -m "Copy Main-Devops to TargetedChange"
+          git push
