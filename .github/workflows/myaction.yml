@@ -23,5 +23,5 @@ jobs:
           TARGET_DIR: /Users/malcolmaaronbinvincentbuyun/Documents/Github Learning/Main-DIR/TargetedChange
         run: |
           mkdir -p "$TARGET_DIR"
-          rsync -a --exclude='/.git/' ./ "$TARGET_DIR/"
+          rsync -a --exclude='/.git/' --exclude='/TargetedChange/' ./ "$TARGET_DIR/"
           ls -la "$TARGET_DIR"
