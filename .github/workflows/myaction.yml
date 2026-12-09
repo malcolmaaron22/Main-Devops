@@ -9,25 +9,19 @@ on:
       - "!TargetedChange/**"  # avoid rerunning for the workflow's own output
 
 permissions:
-  contents: write             # needed to commit the copied files back
+  contents: read
 
 jobs:
   copy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
 
       - name: Copy files
+        env:
+          TARGET_DIR: /Users/malcolmaaronbinvincentbuyun/Documents/Github Learning/Main-DIR/TargetedChange
         run: |
-          mkdir -p "TargetedChange"
-          rsync -a --exclude='/.git/' --exclude='/TargetedChange/' ./ "TargetedChange/"
-          ls -la "TargetedChange"
-
-      - name: Commit and push changes
-        run: |
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add "TargetedChange"
-          git diff --cached --quiet && echo "Nothing to commit" || git commit -m "Copy Main-Devops to TargetedChange"
-          git push
+          mkdir -p "$TARGET_DIR"
+          rsync -a --exclude='/.git/' ./ "$TARGET_DIR/"
+          ls -la "$TARGET_DIR"
